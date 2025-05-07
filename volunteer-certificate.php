@@ -268,19 +268,19 @@ $eventDate = date('F j, Y', strtotime($certificate['event_date']));
             <div class="signature-section">
                 <div class="signature">
                     <div style="height: 60px; display: flex; align-items: flex-end; justify-content: center;">
-                        <span style="font-style: italic; font-size: 24px;">John Doe</span>
+                        <span style="font-style: italic; font-size: 24px;">Puspanjali Gurung</span>
                     </div>
                     <div class="signature-line"></div>
-                    <p style="margin: 5px 0; font-weight: bold; color: #1f2937;">John Doe</p>
+                    <p style="margin: 5px 0; font-weight: bold; color: #1f2937;">Puspanjali Gurung</p>
                     <p style="margin: 0; font-size: 14px; color: #6b7280;">Executive Director</p>
                 </div>
                 
                 <div class="signature">
                     <div style="height: 60px; display: flex; align-items: flex-end; justify-content: center;">
-                        <span style="font-style: italic; font-size: 24px;">Jane Smith</span>
+                        <span style="font-style: italic; font-size: 24px;">Binisha Khatri</span>
                     </div>
                     <div class="signature-line"></div>
-                    <p style="margin: 5px 0; font-weight: bold; color: #1f2937;">Jane Smith</p>
+                    <p style="margin: 5px 0; font-weight: bold; color: #1f2937;">Binisha Khatri</p>
                     <p style="margin: 0; font-size: 14px; color: #6b7280;">Volunteer Coordinator</p>
                 </div>
             </div>
