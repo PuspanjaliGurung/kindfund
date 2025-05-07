@@ -16,7 +16,11 @@ $offset = ($page - 1) * $perPage;
 $status = isset($_GET['status']) ? sanitize($_GET['status']) : '';
 $search = isset($_GET['search']) ? sanitize($_GET['search']) : '';
 
-// Build query conditions
+// Get current user
+require_once '../includes/functions.php';
+require_once '../includes/auth.php';
+$currentUser = getCurrentUser();
+
 $conditions = [];
 $params = [];
 $types = '';
@@ -34,7 +38,17 @@ if (!empty($search)) {
     $types .= 'ss';
 }
 
-// Build the WHERE clause
+// If user is charity admin, filter campaigns by their charity_id
+if (isset($currentUser['user_type']) && $currentUser['user_type'] === 'charity_admin') {
+    $charityId = $currentUser['charity_id'] ?? 0;
+    if ($charityId > 0) {
+        $conditions[] = "c.charity_id = ?";
+        $params[] = $charityId;
+        $types .= 'i';
+    }
+}
+
+ // Build the WHERE clause
 $whereClause = '';
 if (!empty($conditions)) {
     $whereClause = "WHERE " . implode(' AND ', $conditions);

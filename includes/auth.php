@@ -190,3 +190,22 @@ function changePassword($userId, $currentPassword, $newPassword) {
         ];
     }
 }
+
+/**
+ * Check if user is logged in and is charity admin
+ */
+if (!function_exists('isCharityAdmin')) {
+    function isCharityAdmin() {
+        return isset($_SESSION['logged_in']) && $_SESSION['logged_in'] === true && isset($_SESSION['user_type']) && $_SESSION['user_type'] === 'charity_admin';
+    }
+}
+
+/**
+ * Require charity admin authentication
+ */
+function requireCharityAdmin() {
+    if (!isCharityAdmin()) {
+        header("Location: " . SITE_URL . "/index.php?page=login&error=access_denied");
+        exit;
+    }
+}

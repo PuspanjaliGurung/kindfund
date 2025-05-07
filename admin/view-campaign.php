@@ -1,4 +1,5 @@
 <?php
+<?php
 require_once '../includes/admin-auth.php';
 require_once '../includes/header.php';
 require_once '../includes/admin-header.php';
@@ -14,40 +15,67 @@ if (!$campaignId) {
 }
 
 // Get campaign data with charity info
-$stmt = $pdo->prepare("
+require_once '../includes/functions.php';
+require_once '../includes/auth.php';
+$currentUser = getCurrentUser();
+
+$conn = getDBConnection();
+
+$stmt = $conn->prepare("
     SELECT c.*, ch.charity_name 
     FROM campaigns c
     JOIN charities ch ON c.charity_id = ch.charity_id
     WHERE c.campaign_id = ?
 ");
-$stmt->execute([$campaignId]);
-$campaign = $stmt->fetch();
+$stmt->bind_param("i", $campaignId);
+$stmt->execute();
+$result = $stmt->get_result();
+$campaign = $result->fetch_assoc();
 
 if (!$campaign) {
     header('Location: campaigns.php');
     exit;
 }
 
+// Restrict charity admin to only their own campaigns
+if (isset($currentUser['user_type']) && $currentUser['user_type'] === 'charity_admin') {
+    $charityId = $currentUser['charity_id'] ?? 0;
+    if ($charityId > 0 && $campaign['charity_id'] != $charityId) {
+        header('Location: campaigns.php');
+        exit;
+    }
+}
+
 // Get campaign categories
-$stmt = $pdo->prepare("
+$stmt = $conn->prepare("
     SELECT cat.category_name 
     FROM campaign_categories cc
     JOIN categories cat ON cc.category_id = cat.category_id
     WHERE cc.campaign_id = ?
 ");
-$stmt->execute([$campaignId]);
-$categories = $stmt->fetchAll(PDO::FETCH_COLUMN);
+$stmt->bind_param("i", $campaignId);
+$stmt->execute();
+$result = $stmt->get_result();
+$categories = [];
+while ($row = $result->fetch_assoc()) {
+    $categories[] = $row['category_name'];
+}
 
 // Get donations for this campaign
-$stmt = $pdo->prepare("
+$stmt = $conn->prepare("
     SELECT d.*, u.username 
     FROM donations d
     LEFT JOIN users u ON d.user_id = u.user_id
     WHERE d.campaign_id = ?
     ORDER BY d.donation_date DESC
 ");
-$stmt->execute([$campaignId]);
-$donations = $stmt->fetchAll(PDO::FETCH_ASSOC);
+$stmt->bind_param("i", $campaignId);
+$stmt->execute();
+$result = $stmt->get_result();
+$donations = [];
+while ($row = $result->fetch_assoc()) {
+    $donations[] = $row;
+}
 ?>
 
 <div class="container-fluid">

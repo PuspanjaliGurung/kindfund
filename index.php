@@ -46,12 +46,36 @@ if (in_array($page, $loginRequiredPages) && !isLoggedIn()) {
 
 // Handle logout
 if ($page === 'logout') {
+    // Debug log before logout
+    error_log("Logout initiated. Session ID before logout: " . session_id());
+    error_log("Session data before logout: " . print_r($_SESSION, true));
+
     // Clear session
     session_unset();
     session_destroy();
+
+    // Clear session cookie explicitly
+    if (ini_get("session.use_cookies")) {
+        $params = session_get_cookie_params();
+        setcookie(session_name(), '', time() - 42000,
+            $params["path"], $params["domain"],
+            $params["secure"], $params["httponly"]
+        );
+    }
+
+    // Debug log after logout
+    error_log("Logout completed. Session ID after logout: " . session_id());
+    error_log("Session data after logout: " . print_r($_SESSION, true));
     
     // Redirect to home page
     header("Location: " . SITE_URL);
+    exit;
+}
+
+// Redirect charity admin users to their own dashboard
+require_once 'includes/auth.php';
+if (isLoggedIn() && isCharityAdmin()) {
+    header("Location: " . SITE_URL . "/pages/charity-dashboard.php");
     exit;
 }
 

@@ -17,6 +17,10 @@ if (!$campaignId) {
 $conn = getDBConnection();
 
 // Get campaign data
+require_once '../includes/functions.php';
+require_once '../includes/auth.php';
+$currentUser = getCurrentUser();
+
 $stmt = $conn->prepare("SELECT * FROM campaigns WHERE campaign_id = ?");
 $stmt->bind_param("i", $campaignId);
 $stmt->execute();
@@ -26,6 +30,15 @@ $campaign = $result->fetch_assoc();
 if (!$campaign) {
     header('Location: campaigns.php');
     exit;
+}
+
+// Restrict charity admin to only their own campaigns
+if (isset($currentUser['user_type']) && $currentUser['user_type'] === 'charity_admin') {
+    $charityId = $currentUser['charity_id'] ?? 0;
+    if ($charityId > 0 && $campaign['charity_id'] != $charityId) {
+        header('Location: campaigns.php');
+        exit;
+    }
 }
 
 // Get selected categories

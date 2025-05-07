@@ -72,6 +72,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 exit;
             }
             
+            // Redirect charity_admin users to charity dashboard
+            if ($_SESSION['user_type'] === 'charity_admin') {
+                header("Location: " . SITE_URL . "/pages/charity-dashboard.php");
+                exit;
+            }
+            
             // Otherwise redirect to intended page or homepage
             header("Location: " . SITE_URL . ($redirect ? "/index.php?page=$redirect" : ""));
             exit;

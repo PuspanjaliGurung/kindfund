@@ -164,7 +164,7 @@ include 'includes/admin-header.php';
         
         <div class="p-6">
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <a href="campaigns.php?action=add" class="flex items-center p-4 bg-blue-50 rounded-lg hover:bg-blue-100 transition duration-150">
+                <a href="add-campaign.php" class="flex items-center p-4 bg-blue-50 rounded-lg hover:bg-blue-100 transition duration-150">
                     <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 mr-3">
                         <i class="fas fa-plus"></i>
                     </div>
@@ -174,7 +174,7 @@ include 'includes/admin-header.php';
                     </div>
                 </a>
                 
-                <a href="volunteering.php?action=add" class="flex items-center p-4 bg-green-50 rounded-lg hover:bg-green-100 transition duration-150">
+                <a href="volunteer-events.php?action=add" class="flex items-center p-4 bg-green-50 rounded-lg hover:bg-green-100 transition duration-150">
                     <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center text-green-600 mr-3">
                         <i class="fas fa-calendar-plus"></i>
                     </div>

@@ -1,4 +1,11 @@
 <?php
+require_once __DIR__ . '/../includes/auth.php';
+
+if (isCharityAdmin()) {
+    header("Location: charity-dashboard.php");
+    exit;
+}
+
 // Get user information
 $userId = $_SESSION['user_id'];
 $conn = getDBConnection();
@@ -206,10 +213,14 @@ $recommendedCampaigns = getRecommendedCampaigns($userId, 3);
                         
                         <div style="background-color: white; border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden;">
                             <div style="height: 150px; background-color: #e5e7eb; position: relative;">
-                                <!-- Campaign image placeholder -->
-                                <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #6b7280; font-weight: bold;">
-                                    <?php echo htmlspecialchars($campaign['title']); ?>
-                                </div>
+                                <?php if (!empty($campaign['campaign_image']) && file_exists(__DIR__ . '/../uploads/campaigns/' . $campaign['campaign_image'])): ?>
+                                    <img src="<?php echo SITE_URL . '/uploads/campaigns/' . htmlspecialchars($campaign['campaign_image']); ?>" alt="<?php echo htmlspecialchars($campaign['title']); ?>" style="width: 100%; height: 150px; object-fit: cover;">
+                                <?php else: ?>
+                                    <!-- Campaign image placeholder -->
+                                    <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #6b7280; font-weight: bold;">
+                                        <?php echo htmlspecialchars($campaign['title']); ?>
+                                    </div>
+                                <?php endif; ?>
                             </div>
                             
                             <div style="padding: 15px;">

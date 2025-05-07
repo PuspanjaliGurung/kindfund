@@ -134,10 +134,14 @@ while ($row = $campaignResult->fetch_assoc()) {
         <?php foreach ($campaigns as $campaign): ?>
             <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md overflow-hidden transition-transform duration-300 hover:shadow-lg hover:-translate-y-1">
                 <div class="h-48 bg-gray-300 dark:bg-gray-700 relative">
-                    <!-- Placeholder for campaign image -->
-                    <div class="absolute inset-0 flex items-center justify-center">
-                        <span class="text-lg font-bold text-gray-600 dark:text-gray-400"><?php echo $campaign['title']; ?></span>
-                    </div>
+                    <?php if (!empty($campaign['campaign_image']) && file_exists(__DIR__ . '/../uploads/campaigns/' . $campaign['campaign_image'])): ?>
+                        <img src="<?php echo SITE_URL . '/uploads/campaigns/' . htmlspecialchars($campaign['campaign_image']); ?>" alt="<?php echo htmlspecialchars($campaign['title']); ?>" class="w-full h-full object-cover rounded-t-lg">
+                    <?php else: ?>
+                        <!-- Placeholder for campaign image -->
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <span class="text-lg font-bold text-gray-600 dark:text-gray-400"><?php echo $campaign['title']; ?></span>
+                        </div>
+                    <?php endif; ?>
                     
                     <?php if (isset($campaign['categories'])): ?>
                         <div class="absolute top-2 left-2">
