@@ -78,7 +78,7 @@ while ($row = $categoryResult->fetch_assoc()) {
 }
 
 // Get recommended campaigns based on user's interests
-$recommendedCampaigns = getRecommendedCampaigns($userId, 3);
+$recommendedCampaigns = getRecommendedCampaignsMathematical($userId, 3);
 ?>
 
 <div style="max-width: 1200px; margin: 0 auto; padding: 20px;">
@@ -94,9 +94,9 @@ $recommendedCampaigns = getRecommendedCampaigns($userId, 3);
                 </div>
                 <div>
                     <h2 style="font-size: 18px; font-weight: bold; color: #1f2937; margin: 0;">
-                        <?php echo htmlspecialchars($user['first_name'] . ' ' . $user['last_name']); ?>
+                        <?php echo htmlspecialchars((string)($user['first_name'] . ' ' . $user['last_name'])); ?>
                     </h2>
-                    <p style="color: #6b7280; margin: 0;"><?php echo htmlspecialchars($user['email']); ?></p>
+                    <p style="color: #6b7280; margin: 0;"><?php echo htmlspecialchars((string)($user['email'] ?? '')); ?></p>
                 </div>
             </div>
             
@@ -214,29 +214,29 @@ $recommendedCampaigns = getRecommendedCampaigns($userId, 3);
                         <div style="background-color: white; border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden;">
                             <div style="height: 150px; background-color: #e5e7eb; position: relative;">
                                 <?php if (!empty($campaign['campaign_image']) && file_exists(__DIR__ . '/../uploads/campaigns/' . $campaign['campaign_image'])): ?>
-                                    <img src="<?php echo SITE_URL . '/uploads/campaigns/' . htmlspecialchars($campaign['campaign_image']); ?>" alt="<?php echo htmlspecialchars($campaign['title']); ?>" style="width: 100%; height: 150px; object-fit: cover;">
+                                    <img src="<?php echo SITE_URL . '/uploads/campaigns/' . htmlspecialchars((string)($campaign['campaign_image'] ?? '')); ?>" alt="<?php echo htmlspecialchars((string)($campaign['title'] ?? '')); ?>" style="width: 100%; height: 150px; object-fit: cover;">
                                 <?php else: ?>
                                     <!-- Campaign image placeholder -->
                                     <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #6b7280; font-weight: bold;">
-                                        <?php echo htmlspecialchars($campaign['title']); ?>
+                                        <?php echo htmlspecialchars((string)($campaign['title'] ?? '')); ?>
                                     </div>
                                 <?php endif; ?>
                             </div>
                             
                             <div style="padding: 15px;">
-                                <div style="margin-bottom: 5px; font-size: 14px; color: #6b7280;">
-                                    <?php echo htmlspecialchars($campaign['charity_name']); ?>
-                                </div>
+                                    <div style="margin-bottom: 5px; font-size: 14px; color: #6b7280;">
+                                        <?php echo htmlspecialchars((string)($campaign['charity_name'] ?? '')); ?>
+                                    </div>
                                 
-                                <h3 style="font-size: 18px; font-weight: 600; margin-bottom: 10px; margin-top: 0;">
-                                    <a href="<?php echo SITE_URL; ?>/index.php?page=campaign&id=<?php echo $campaign['campaign_id']; ?>" style="color: #1f2937; text-decoration: none;">
-                                        <?php echo htmlspecialchars($campaign['title']); ?>
-                                    </a>
-                                </h3>
+                    <h3 style="font-size: 18px; font-weight: 600; margin-bottom: 10px; margin-top: 0;">
+                        <a href="<?php echo SITE_URL; ?>/index.php?page=campaign&id=<?php echo $campaign['campaign_id']; ?>" style="color: #1f2937; text-decoration: none;">
+                            <?php echo htmlspecialchars((string)($campaign['title'] ?? '')); ?>
+                        </a>
+                    </h3>
                                 
-                                <p style="color: #6b7280; font-size: 14px; margin-bottom: 15px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
-                                    <?php echo htmlspecialchars(substr($campaign['description'], 0, 100) . '...'); ?>
-                                </p>
+                                    <p style="color: #6b7280; font-size: 14px; margin-bottom: 15px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+                                        <?php echo htmlspecialchars(substr($campaign['description'] ?? '', 0, 100) . '...'); ?>
+                                    </p>
                                 
                                 <div style="margin-bottom: 15px;">
                                     <div style="height: 8px; background-color: #e5e7eb; border-radius: 4px; margin-bottom: 5px;">
@@ -295,7 +295,7 @@ $recommendedCampaigns = getRecommendedCampaigns($userId, 3);
                                 <tr style="border-top: 1px solid #e5e7eb;">
                                     <td style="padding: 12px 15px;">
                                         <a href="<?php echo SITE_URL; ?>/index.php?page=campaign&id=<?php echo $donation['campaign_id']; ?>" style="color: #5D5CDE; text-decoration: none; font-weight: 500;">
-                                            <?php echo htmlspecialchars($donation['campaign_title']); ?>
+                                            <?php echo htmlspecialchars((string)($donation['campaign_title'] ?? '')); ?>
                                         </a>
                                     </td>
                                     <td style="padding: 12px 15px; font-weight: 500; color: #1f2937;">
@@ -348,8 +348,8 @@ $recommendedCampaigns = getRecommendedCampaigns($userId, 3);
                             <?php foreach ($volunteering as $event): ?>
                                 <tr style="border-top: 1px solid #e5e7eb;">
                                     <td style="padding: 12px 15px;">
-                                        <div style="font-weight: 500; color: #1f2937;"><?php echo htmlspecialchars($event['event_title']); ?></div>
-                                        <div style="font-size: 14px; color: #6b7280;"><?php echo htmlspecialchars($event['location']); ?></div>
+                                        <div style="font-weight: 500; color: #1f2937;"><?php echo htmlspecialchars((string)($event['event_title'] ?? '')); ?></div>
+                                        <div style="font-size: 14px; color: #6b7280;"><?php echo htmlspecialchars((string)($event['location'] ?? '')); ?></div>
                                     </td>
                                     <td style="padding: 12px 15px; color: #4b5563;">
                                         <?php echo date('M d, Y', strtotime($event['event_date'])); ?>

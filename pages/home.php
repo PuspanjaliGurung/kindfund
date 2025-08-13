@@ -7,7 +7,9 @@ $campaigns = getActiveCampaigns(6);
 // Get recommended campaigns if user is logged in and not admin
 $recommended = [];
 if (isLoggedIn() && !isAdmin()) {
-    $recommended = getRecommendedCampaigns($_SESSION['user_id'], 3);
+    if (function_exists('hasUserDonated') && hasUserDonated($_SESSION['user_id'])) {
+        $recommended = getRecommendedCampaignsMathematical($_SESSION['user_id'], 3);
+    }
 }
 ?>
 

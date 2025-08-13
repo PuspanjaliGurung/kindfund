@@ -1,3 +1,13 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register Charity</title>
+    <!-- Tailwind CSS CDN for styling -->
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+</head>
+<body class="min-h-screen bg-gradient-to-br from-indigo-100 via-purple-100 to-pink-100 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 flex items-center justify-center py-8">
 <?php
 require_once '../includes/auth.php';
 require_once '../config/db.php';
@@ -104,71 +114,69 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 ?>
 
-<div class="max-w-md mx-auto bg-white dark:bg-gray-800 rounded-lg shadow-md overflow-hidden">
-    <div class="p-6">
-        <h1 class="text-2xl font-bold text-center text-gray-800 dark:text-gray-200 mb-6">Register Your Charity</h1>
-
+<div class="w-full max-w-3xl bg-white dark:bg-gray-800 rounded-2xl shadow-2xl overflow-hidden border border-gray-200 dark:border-gray-700">
+    <div class="flex flex-col items-center justify-center pt-8 pb-2 px-12">
+        <div class="mb-4 flex flex-col items-center">
+            <div class="w-16 h-16 rounded-full bg-indigo-100 flex items-center justify-center mb-2">
+                <svg class="w-8 h-8 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 1.343-3 3 0 1.657 1.343 3 3 3s3-1.343 3-3c0-1.657-1.343-3-3-3zm0 0V4m0 7v9m-7-7h14"/></svg>
+            </div>
+            <h1 class="text-3xl font-extrabold text-center text-gray-800 dark:text-gray-100 mb-1">Register Your Charity</h1>
+            <p class="text-gray-500 dark:text-gray-400 text-sm text-center">Create your charity account to get started</p>
+        </div>
         <?php if ($registerError): ?>
-            <div class="bg-red-100 dark:bg-red-900 border border-red-400 dark:border-red-700 text-red-700 dark:text-red-300 px-4 py-3 rounded mb-4">
+            <div class="w-full bg-red-100 dark:bg-red-900 border border-red-400 dark:border-red-700 text-red-700 dark:text-red-300 px-4 py-3 rounded mb-4">
                 <p><?php echo $registerError; ?></p>
             </div>
         <?php endif; ?>
-
-        <form method="POST" action="" enctype="multipart/form-data" data-validate="true">
-            <div class="mb-4">
-                <label for="charity_name" class="block text-gray-700 dark:text-gray-300 text-sm font-bold mb-2">Charity Name *</label>
-                <input type="text" id="charity_name" name="charity_name" class="w-full px-3 py-2 text-base border rounded-lg text-gray-700 dark:text-gray-300 dark:bg-gray-700 dark:border-gray-600 focus:outline-none focus:border-indigo-500" required>
+        <form method="POST" action="" enctype="multipart/form-data" data-validate="true" class="w-full grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-5 mt-2">
+            <div>
+                <label for="charity_name" class="block text-gray-700 dark:text-gray-300 text-sm font-semibold mb-1">Charity Name *</label>
+                <input type="text" id="charity_name" name="charity_name" class="w-full px-4 py-2 text-base border rounded-lg text-gray-700 dark:text-gray-300 dark:bg-gray-700 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-400" required>
             </div>
-
-            <div class="mb-4">
-                <label for="description" class="block text-gray-700 dark:text-gray-300 text-sm font-bold mb-2">Description *</label>
-                <textarea id="description" name="description" rows="4" class="w-full px-3 py-2 text-base border rounded-lg text-gray-700 dark:text-gray-300 dark:bg-gray-700 dark:border-gray-600 focus:outline-none focus:border-indigo-500" required></textarea>
+            <div>
+                <label for="description" class="block text-gray-700 dark:text-gray-300 text-sm font-semibold mb-1">Description *</label>
+                <textarea id="description" name="description" rows="3" class="w-full px-4 py-2 text-base border rounded-lg text-gray-700 dark:text-gray-300 dark:bg-gray-700 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-400" required></textarea>
             </div>
-
-            <div class="mb-4">
-                <label for="logo" class="block text-gray-700 dark:text-gray-300 text-sm font-bold mb-2">Logo</label>
-                <input type="file" id="logo" name="logo" accept="image/*" class="w-full text-gray-700 dark:text-gray-300 dark:bg-gray-700 dark:border-gray-600 focus:outline-none focus:border-indigo-500">
+            <div>
+                <label for="logo" class="block text-gray-700 dark:text-gray-300 text-sm font-semibold mb-1">Logo</label>
+                <input type="file" id="logo" name="logo" accept="image/*" class="w-full text-gray-700 dark:text-gray-300 dark:bg-gray-700 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-400">
             </div>
-
-            <div class="mb-4">
-                <label for="website" class="block text-gray-700 dark:text-gray-300 text-sm font-bold mb-2">Website</label>
-                <input type="url" id="website" name="website" class="w-full px-3 py-2 text-base border rounded-lg text-gray-700 dark:text-gray-300 dark:bg-gray-700 dark:border-gray-600 focus:outline-none focus:border-indigo-500">
+            <div>
+                <label for="website" class="block text-gray-700 dark:text-gray-300 text-sm font-semibold mb-1">Website</label>
+                <input type="url" id="website" name="website" class="w-full px-4 py-2 text-base border rounded-lg text-gray-700 dark:text-gray-300 dark:bg-gray-700 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-400">
             </div>
-
-            <div class="mb-4">
-                <label for="email" class="block text-gray-700 dark:text-gray-300 text-sm font-bold mb-2">Email *</label>
-                <input type="email" id="email" name="email" class="w-full px-3 py-2 text-base border rounded-lg text-gray-700 dark:text-gray-300 dark:bg-gray-700 dark:border-gray-600 focus:outline-none focus:border-indigo-500" required>
+            <div>
+                <label for="email" class="block text-gray-700 dark:text-gray-300 text-sm font-semibold mb-1">Email *</label>
+                <input type="email" id="email" name="email" class="w-full px-4 py-2 text-base border rounded-lg text-gray-700 dark:text-gray-300 dark:bg-gray-700 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-400" required>
             </div>
-
-            <div class="mb-4">
-                <label for="phone" class="block text-gray-700 dark:text-gray-300 text-sm font-bold mb-2">Phone</label>
-                <input type="tel" id="phone" name="phone" class="w-full px-3 py-2 text-base border rounded-lg text-gray-700 dark:text-gray-300 dark:bg-gray-700 dark:border-gray-600 focus:outline-none focus:border-indigo-500">
+            <div>
+                <label for="phone" class="block text-gray-700 dark:text-gray-300 text-sm font-semibold mb-1">Phone</label>
+                <input type="tel" id="phone" name="phone" class="w-full px-4 py-2 text-base border rounded-lg text-gray-700 dark:text-gray-300 dark:bg-gray-700 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-400">
             </div>
-
-            <div class="mb-4">
-                <label for="address" class="block text-gray-700 dark:text-gray-300 text-sm font-bold mb-2">Address</label>
-                <textarea id="address" name="address" rows="3" class="w-full px-3 py-2 text-base border rounded-lg text-gray-700 dark:text-gray-300 dark:bg-gray-700 dark:border-gray-600 focus:outline-none focus:border-indigo-500"></textarea>
+            <div>
+                <label for="address" class="block text-gray-700 dark:text-gray-300 text-sm font-semibold mb-1">Address</label>
+                <textarea id="address" name="address" rows="2" class="w-full px-4 py-2 text-base border rounded-lg text-gray-700 dark:text-gray-300 dark:bg-gray-700 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-400"></textarea>
             </div>
-
-            <div class="mb-4">
-                <label for="registration_number" class="block text-gray-700 dark:text-gray-300 text-sm font-bold mb-2">Registration Number</label>
-                <input type="text" id="registration_number" name="registration_number" class="w-full px-3 py-2 text-base border rounded-lg text-gray-700 dark:text-gray-300 dark:bg-gray-700 dark:border-gray-600 focus:outline-none focus:border-indigo-500">
+            <div>
+                <label for="registration_number" class="block text-gray-700 dark:text-gray-300 text-sm font-semibold mb-1">Registration Number</label>
+                <input type="text" id="registration_number" name="registration_number" class="w-full px-4 py-2 text-base border rounded-lg text-gray-700 dark:text-gray-300 dark:bg-gray-700 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-400">
             </div>
-
-            <div class="mb-4">
-                <label for="password" class="block text-gray-700 dark:text-gray-300 text-sm font-bold mb-2">Password *</label>
-                <input type="password" id="password" name="password" class="w-full px-3 py-2 text-base border rounded-lg text-gray-700 dark:text-gray-300 dark:bg-gray-700 dark:border-gray-600 focus:outline-none focus:border-indigo-500" required>
-                <p class="text-gray-600 dark:text-gray-400 text-xs mt-1">Must be at least 8 characters long</p>
+            <div>
+                <label for="password" class="block text-gray-700 dark:text-gray-300 text-sm font-semibold mb-1">Password *</label>
+                <input type="password" id="password" name="password" class="w-full px-4 py-2 text-base border rounded-lg text-gray-700 dark:text-gray-300 dark:bg-gray-700 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-400" required>
+                <p class="text-gray-500 dark:text-gray-400 text-xs mt-1">Must be at least 8 characters long</p>
             </div>
-
-            <div class="mb-6">
-                <label for="confirm_password" class="block text-gray-700 dark:text-gray-300 text-sm font-bold mb-2">Confirm Password *</label>
-                <input type="password" id="confirm_password" name="confirm_password" class="w-full px-3 py-2 text-base border rounded-lg text-gray-700 dark:text-gray-300 dark:bg-gray-700 dark:border-gray-600 focus:outline-none focus:border-indigo-500" required>
+            <div>
+                <label for="confirm_password" class="block text-gray-700 dark:text-gray-300 text-sm font-semibold mb-1">Confirm Password *</label>
+                <input type="password" id="confirm_password" name="confirm_password" class="w-full px-4 py-2 text-base border rounded-lg text-gray-700 dark:text-gray-300 dark:bg-gray-700 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-400" required>
             </div>
-
-            <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded-lg transition duration-300">
-                Register Charity
-            </button>
+            <div class="md:col-span-2">
+                <button type="submit" class="w-full bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 hover:from-indigo-600 hover:via-purple-600 hover:to-pink-600 text-white font-bold py-3 px-4 rounded-lg shadow-lg transition duration-300 text-lg tracking-wide">
+                    Register Charity
+                </button>
+            </div>
         </form>
     </div>
 </div>
+</body>
+</html>

@@ -177,124 +177,139 @@ function updateUserProfile($userId, $data) {
     return $result;
 }
 
-function getRecommendedCampaigns($userId, $limit = 3) {
+function hasUserDonated($userId) {
     $conn = getDBConnection();
-    
-    // If user is not logged in, return random campaigns
-    if (!$userId) {
-        $sql = "SELECT c.*, ch.charity_name 
-                FROM campaigns c 
-                JOIN charities ch ON c.charity_id = ch.charity_id 
-                WHERE c.is_active = 1 AND c.end_date >= NOW() 
-                ORDER BY RAND() 
-                LIMIT ?";
-        
-        $stmt = $conn->prepare($sql);
-        $stmt->bind_param("i", $limit);
-        $stmt->execute();
-        $result = $stmt->get_result();
-        
-        $campaigns = [];
-        while ($row = $result->fetch_assoc()) {
-            $campaigns[] = $row;
+    $sql = "SELECT COUNT(*) as donation_count FROM donations WHERE user_id = ?";
+    $stmt = $conn->prepare($sql);
+    $stmt->bind_param("i", $userId);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    $row = $result->fetch_assoc();
+    return $row['donation_count'] > 0;
+}
+
+function getRecommendedCampaignsMathematical($userId, $limit = 3) {
+    $conn = getDBConnection();
+
+    // Fetch all campaigns with their categories
+    $sql = "SELECT c.campaign_id, c.title, c.goal_amount, c.current_amount, c.end_date, c.description, c.campaign_image, ch.charity_name, cc.category_id
+            FROM campaigns c
+            JOIN charities ch ON c.charity_id = ch.charity_id
+            JOIN campaign_categories cc ON c.campaign_id = cc.campaign_id
+            WHERE c.is_active = 1 AND c.end_date >= NOW()";
+    $result = $conn->query($sql);
+
+    $campaigns = [];
+    $campaignCategories = [];
+
+    while ($row = $result->fetch_assoc()) {
+        $campaigns[$row['campaign_id']] = [
+            'campaign_id' => $row['campaign_id'],
+            'campaign_name' => $row['title'],
+            'goal_amount' => $row['goal_amount'],
+            'current_amount' => $row['current_amount'],
+            'end_date' => $row['end_date'],
+            'description' => $row['description'],
+            'campaign_image' => $row['campaign_image'],
+            'charity_name' => $row['charity_name'],
+        ];
+        if (!isset($campaignCategories[$row['campaign_id']])) {
+            $campaignCategories[$row['campaign_id']] = [];
         }
-        
-        return $campaigns;
+        $campaignCategories[$row['campaign_id']][] = $row['category_id'];
     }
-    
-    // Get categories from user's previous donations
+
+    // Fetch user donation categories
     $sql = "SELECT DISTINCT cc.category_id
             FROM donations d
             JOIN campaigns c ON d.campaign_id = c.campaign_id
             JOIN campaign_categories cc ON c.campaign_id = cc.campaign_id
             WHERE d.user_id = ?";
-    
     $stmt = $conn->prepare($sql);
     $stmt->bind_param("i", $userId);
     $stmt->execute();
     $result = $stmt->get_result();
-    
-    $categories = [];
+
+    $userCategories = [];
     while ($row = $result->fetch_assoc()) {
-        $categories[] = $row['category_id'];
+        $userCategories[] = $row['category_id'];
     }
-    
-    // If no previous donations, return random campaigns
-    if (empty($categories)) {
-        $sql = "SELECT c.*, ch.charity_name 
+
+    if (empty($userCategories)) {
+        // If no user categories, return random campaigns
+        $sql = "SELECT c.campaign_id, c.title, c.goal_amount, c.current_amount, c.end_date, c.description, c.campaign_image, ch.charity_name 
                 FROM campaigns c 
                 JOIN charities ch ON c.charity_id = ch.charity_id 
                 WHERE c.is_active = 1 AND c.end_date >= NOW() 
                 ORDER BY RAND() 
                 LIMIT ?";
-        
         $stmt = $conn->prepare($sql);
         $stmt->bind_param("i", $limit);
         $stmt->execute();
         $result = $stmt->get_result();
-        
-        $campaigns = [];
+
+        $randomCampaigns = [];
         while ($row = $result->fetch_assoc()) {
-            $campaigns[] = $row;
+            $randomCampaigns[] = $row;
         }
-        
-        return $campaigns;
+        return $randomCampaigns;
     }
-    
-    // Get campaigns that match user's interests (categories)
-    $placeholders = str_repeat('?,', count($categories) - 1) . '?';
-    $sql = "SELECT DISTINCT c.*, ch.charity_name 
-            FROM campaigns c 
-            JOIN charities ch ON c.charity_id = ch.charity_id 
-            JOIN campaign_categories cc ON c.campaign_id = cc.campaign_id
-            WHERE c.is_active = 1 AND c.end_date >= NOW() 
-            AND cc.category_id IN ($placeholders)
-            AND c.campaign_id NOT IN (
-                SELECT campaign_id FROM donations WHERE user_id = ?
-            )
-            ORDER BY c.creation_date DESC 
-            LIMIT ?";
-    
+
+    // Calculate similarity scores using Jaccard index
+    $scores = [];
+    foreach ($campaignCategories as $campaignId => $categories) {
+        $intersection = count(array_intersect($userCategories, $categories));
+        $union = count(array_unique(array_merge($userCategories, $categories)));
+        $scores[$campaignId] = $union > 0 ? $intersection / $union : 0;
+    }
+
+    // Sort campaigns by similarity score descending
+    arsort($scores);
+
+    // Get campaigns user already donated to
+    $sql = "SELECT campaign_id FROM donations WHERE user_id = ?";
     $stmt = $conn->prepare($sql);
-    
-    // Dynamically bind parameters
-    $types = str_repeat('i', count($categories) + 2);
-    $params = array_merge($categories, [$userId, $limit]);
-    
-    $stmt->bind_param($types, ...$params);
+    $stmt->bind_param("i", $userId);
     $stmt->execute();
     $result = $stmt->get_result();
-    
-    $campaigns = [];
+
+    $donatedCampaigns = [];
     while ($row = $result->fetch_assoc()) {
-        $campaigns[] = $row;
+        $donatedCampaigns[] = $row['campaign_id'];
     }
-    
+
+    // Filter out campaigns user already donated to and get top recommendations
+    $recommendedCampaigns = [];
+    foreach ($scores as $campaignId => $score) {
+        if (!in_array($campaignId, $donatedCampaigns)) {
+            $recommendedCampaigns[] = $campaigns[$campaignId];
+            if (count($recommendedCampaigns) >= $limit) {
+                break;
+            }
+        }
+    }
+
     // If not enough recommendations, fill with random campaigns
-    if (count($campaigns) < $limit) {
-        $remaining = $limit - count($campaigns);
-        
-        // Get existing campaign IDs to exclude
-        $existingIds = array_column($campaigns, 'campaign_id');
+    if (count($recommendedCampaigns) < $limit) {
+        $remaining = $limit - count($recommendedCampaigns);
+        $existingIds = array_column($recommendedCampaigns, 'campaign_id');
         $excludeIds = empty($existingIds) ? "" : "AND c.campaign_id NOT IN (" . implode(',', $existingIds) . ")";
-        
-        $sql = "SELECT c.*, ch.charity_name 
+        $sql = "SELECT c.campaign_id, c.title, c.goal_amount, c.current_amount, c.end_date, c.description, c.campaign_image, ch.charity_name 
                 FROM campaigns c 
                 JOIN charities ch ON c.charity_id = ch.charity_id 
                 WHERE c.is_active = 1 AND c.end_date >= NOW() 
                 $excludeIds
                 ORDER BY RAND() 
                 LIMIT ?";
-        
         $stmt = $conn->prepare($sql);
         $stmt->bind_param("i", $remaining);
         $stmt->execute();
         $result = $stmt->get_result();
-        
+
         while ($row = $result->fetch_assoc()) {
-            $campaigns[] = $row;
+            $recommendedCampaigns[] = $row;
         }
     }
-    
-    return $campaigns;
+
+    return $recommendedCampaigns;
 }
