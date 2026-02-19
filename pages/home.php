@@ -19,7 +19,7 @@ if (isLoggedIn() && !isAdmin()) {
     <div class="relative px-6 py-12 md:py-20 md:px-12 text-center">
         <h1 class="text-3xl md:text-4xl font-bold text-white mb-4">Make a Difference Today</h1>
         <p class="text-lg md:text-xl text-white mb-8 max-w-2xl mx-auto">
-            Join thousands of donors supporting charitable causes worldwide. Your contribution can change lives.
+            Join thousands of donors supporting charitable causes worldwide. 
         </p>
         <div class="flex flex-wrap justify-center gap-4">
             <a href="<?php echo SITE_URL; ?>/index.php?page=donations" class="bg-white text-indigo-600 hover:bg-gray-100 font-bold py-3 px-6 rounded-full shadow-lg transition duration-300">
