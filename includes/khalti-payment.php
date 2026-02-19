@@ -248,3 +248,7 @@ function writeToLog($message, $file = 'general.log') {
     
     return $result !== false;
 }
+<?php
+// KF-16: Payment logging system
+// Logs payment transactions for audit and reporting
+?>
